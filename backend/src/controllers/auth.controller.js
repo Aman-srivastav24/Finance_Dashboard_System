@@ -1,14 +1,13 @@
 const { loginUser } = require('../services/auth.service');
 
-const login = async (req, res) => {
+const login = async (req, res ,next) => {
   try {
     const { email, password } = req.body;
 
     if (!email || !password) {
-      return res.status(400).json({
-        success: false,
-        message: 'Email and password required'
-      });
+      const err = new Error('Email and password required');
+      err.statusCode = 400;
+      throw err;
     }
 
     const data = await loginUser(email, password);
@@ -19,11 +18,8 @@ const login = async (req, res) => {
       data
     });
 
-  } catch (error) {
-    res.status(401).json({
-      success: false,
-      message: error.message
-    });
+  } catch (error){
+    next(error);
   }
 };
 
